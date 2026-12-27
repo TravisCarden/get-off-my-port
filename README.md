@@ -6,46 +6,46 @@ It happens just often enough to regularly waste your time without leading to a d
 
 Note: it's not a permanent solution. It's a quick hack to get you unblocked in a pinch, and you'll probably have to do it again the next time you reboot. Also, it's a power tool--be careful where you point it.
 
-## Installation
+## Install
 
-To install, simply download the script, make it executable, and place it somewhere in your `$PATH`. For example:
+Install or update to the [latest release](https://github.com/TravisCarden/get-off-my-port/releases/latest):
 
-```shell
-curl -o /usr/local/bin/get-off-my-port https://raw.githubusercontent.com/TravisCarden/get-off-my-port/refs/heads/main/get-off-my-port && \
-chmod +x /usr/local/bin/get-off-my-port
+```sh
+sudo curl -fsSL --create-dirs -o /usr/local/bin/get-off-my-port https://github.com/TravisCarden/get-off-my-port/releases/latest/download/get-off-my-port && sudo chmod +x /usr/local/bin/get-off-my-port
 ```
 
-Note: You may need to use sudo if you don’t have write permissions for `/usr/local/bin`:
+**Prefer to read it first?** Download the same file, read it, and then install it:
 
-```shell
-sudo curl -o /usr/local/bin/get-off-my-port https://raw.githubusercontent.com/TravisCarden/get-off-my-port/refs/heads/main/get-off-my-port && \
-sudo chmod +x /usr/local/bin/get-off-my-port
+```sh
+curl -fsSLO https://github.com/TravisCarden/get-off-my-port/releases/latest/download/get-off-my-port
+less get-off-my-port
+sudo mkdir -p /usr/local/bin && sudo install -m 755 get-off-my-port /usr/local/bin/get-off-my-port
 ```
+
+`/usr/local/bin` is root-owned, so these commands use `sudo`; it's also on macOS's default `PATH`, so the command works as soon as it's installed. To uninstall, run `sudo rm /usr/local/bin/get-off-my-port`. The script uses only tools that come with macOS.
 
 You might also like to rename it to something shorter, like `gomp`, if that name's not taken on your machine. (See how thoughtful I was about that, [GNU Offloading and Multi-Processing Project](https://gcc.gnu.org/projects/gomp/) and [Git cOMPare](https://github.com/MarkForged/GOMP)?)
 
-```shell
-mv /usr/local/bin/get-off-my-port /usr/local/bin/gomp
+```sh
+sudo mv /usr/local/bin/get-off-my-port /usr/local/bin/gomp
 ```
 
-## Usage
+## Use
 
-To use it, simply invoke it with the port number you want freed. For example:
-
-```shell
-get-off-my-port 42
+```sh
+get-off-my-port 80                 # Inspect by default; --info is also available.
+get-off-my-port --kill 80          # Review the targets and confirm in a terminal.
+get-off-my-port --kill --force 80  # Skip confirmation for unattended use.
 ```
 
-If you commonly need to free the same port, you can set it as the default using an environment variable and you can omit the argument.
+`--force` does not send `SIGKILL`. Both stop modes send only `SIGTERM` and wait up to 10 seconds for the port to clear. This is not a UDP or container-network inspector.
 
-```shell
-export GET_OFF_MY_PORT_DEFAULT=42
-get-off-my-port
-```
+macOS won't let you identify or stop another user's processes, including system services like the built-in Apache, without `sudo`. If one of those has your port, or the command can't rule it out, it says so and prints the `sudo` command to run.
 
-## Options
+If you often check the same port, set `GET_OFF_MY_PORT_DEFAULT_PORT`. An explicit port takes precedence.
 
-*	`--info <port>`: Show the processes using that port.
-*	`--force`: Kill the process without asking.
-*	`--help`: Get full command details.
-*	`--version`: Get the version--not that there are likely to be many.
+Existing users: a bare port now inspects instead of prompting to stop. Use `--kill` to restore the prompt, and `--kill --force` in scripts that previously used `--force` alone.
+
+Exit status `0` includes finding no listeners or declining confirmation; it does not mean a process was stopped. Exit status `1` can occur after one or more signals have been sent. If your app still reports a busy port, see [Troubleshooting](TROUBLESHOOTING.md) for host and VM checks.
+
+For development, testing, and releases, see [maintainers.md](maintainers.md).
